@@ -106,8 +106,8 @@ export const PROJECT_CONFIG = {
   ],
 
   // @ts-ignore: Vite env not fully typed in this env
-  API_BASE_URL: import.meta.env?.VITE_API_BASE_URL || "",
-  API_ANALYZE_ENDPOINT: "/analyze",
+  API_BASE_URL: import.meta.env?.VITE_API_BASE_URL || "https://cfic-api.yuvatejasainadh.me",
+  API_ANALYZE_ENDPOINT: "/api/v1/detect",
   API_HEALTH_ENDPOINT: "/health",
 
   // Centralized project configuration
