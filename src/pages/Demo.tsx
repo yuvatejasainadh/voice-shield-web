@@ -1,7 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { Layout } from '../components/layout/Layout';
 import { Button } from '../components/ui/Button';
 import { VoiceShieldLogo } from '../components/brand/VoiceShieldLogo';
+import { AccessibleAlertBanner } from '../components/alerts/AccessibleAlertBanner';
+import { FamilyAlertCard } from '../components/alerts/FamilyAlertCard';
+import { saveCallRecord } from '../utils/callRecordsStore';
 import { PROJECT_CONFIG } from '../config/project';
 import {
   analyzeAudio,
@@ -24,6 +29,7 @@ import {
   KeyRound,
   Eye,
   EyeOff,
+  ExternalLink,
 } from 'lucide-react';
 
 function getBrowserAudioDuration(file: File): Promise<number | null> {
@@ -55,11 +61,13 @@ function getBrowserAudioDuration(file: File): Promise<number | null> {
 }
 
 export function Demo() {
+  const { t } = useTranslation();
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [uploadProgress, setUploadProgress] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<NormalizedAnalysisResult | null>(null);
+  const [detectedAt, setDetectedAt] = useState<string | undefined>(undefined);
   const [backendOnline, setBackendOnline] = useState<boolean | null>(null);
   const [showRawJson, setShowRawJson] = useState(false);
   const [apiKeyInput, setApiKeyInput] = useState('');
@@ -136,20 +144,20 @@ export function Demo() {
       const res = await analyzeAudio(selectedFile, connectedApiKey, (pct) =>
         setUploadProgress(pct)
       );
+      let finalRes = res;
       if (res.durationSeconds === null) {
         const fallbackDuration = await getBrowserAudioDuration(selectedFile);
         if (fallbackDuration !== null) {
-          setResult({
+          finalRes = {
             ...res,
             durationSeconds: fallbackDuration,
             durationSource: 'browser',
-          });
-        } else {
-          setResult(res);
+          };
         }
-      } else {
-        setResult(res);
       }
+      setResult(finalRes);
+      setDetectedAt(new Date().toLocaleString());
+      saveCallRecord(selectedFile.name, finalRes);
     } catch (err: any) {
       setError(err?.message || 'Unable to complete audio analysis request.');
     } finally {
@@ -237,10 +245,10 @@ export function Demo() {
                 {PROJECT_CONFIG.PUBLIC_NAME}
               </div>
               <h1 className="text-2xl sm:text-3xl font-extrabold text-[#13233A] tracking-tight">
-                VOICE SHIELD Audio Evaluation Console
+                {t('demo.title')}
               </h1>
               <p className="text-sm text-[#5E6E82] mt-1 max-w-2xl leading-relaxed">
-                Upload a voice recording to evaluate probabilistic voice impersonation / synthetic speech signals via <code className="font-mono text-[#1F3B64]">POST /api/v1/detect</code>.
+                {t('demo.subtitle')}
               </p>
             </div>
           </div>
@@ -257,12 +265,12 @@ export function Demo() {
                 }`}
               />
               <span className="text-[#13233A]">
-                API Status:{' '}
+                {t('demo.apiStatus')}:{' '}
                 {backendOnline === true
-                  ? 'Connected'
+                  ? t('demo.connected')
                   : backendOnline === false
-                  ? 'Standby / Unconfigured'
-                  : 'Checking...'}
+                  ? t('demo.standby')
+                  : t('demo.checking')}
               </span>
             </div>
           </div>
@@ -276,16 +284,16 @@ export function Demo() {
               <div className="flex items-center justify-between gap-2 mb-1">
                 <h2 className="text-base font-bold text-[#13233A] flex items-center gap-2">
                   <KeyRound className="w-4 h-4 text-[#1F3B64]" />
-                  <span>API Authentication</span>
+                  <span>{t('demo.authTitle')}</span>
                 </h2>
                 {keyConnected && (
                   <span className="px-2 py-0.5 rounded-md bg-[#E8F7F2] border border-[#B4E8D7] text-[#159570] text-[10px] font-bold uppercase">
-                    Connected
+                    {t('demo.authConnected')}
                   </span>
                 )}
               </div>
               <p className="text-xs text-[#5E6E82] mb-4">
-                Your API key is kept strictly in browser memory for this session and sent via the <code className="font-mono text-[#1F3B64]">X-API-Key</code> header—never saved to localStorage or sessionStorage.
+                {t('demo.authDesc')}
               </p>
 
               {keyConnected ? (
@@ -303,7 +311,7 @@ export function Demo() {
                     onClick={handleChangeKey}
                     className="w-full justify-center"
                   >
-                    Change API Key
+                    {t('demo.changeKeyBtn')}
                   </Button>
                 </div>
               ) : (
@@ -313,7 +321,7 @@ export function Demo() {
                       htmlFor="api-key-input"
                       className="block text-xs font-bold text-[#13233A] mb-1.5"
                     >
-                      Enter API Key
+                      {t('demo.enterApiKey')}
                     </label>
                     <div className="relative flex items-center">
                       <input
@@ -499,11 +507,14 @@ export function Demo() {
                     {renderRiskIcon(result.riskLevel)}
                     <span>
                       {result.riskLevel === 'UNKNOWN'
-                        ? 'RISK LEVEL: NOT RETURNED'
+                        ? t('common.riskUnknown')
                         : `RISK LEVEL: ${result.riskLevel}`}
                     </span>
                   </span>
                 </div>
+
+                {/* Accessible Alert Banner + Optional Web Speech Voice Alert */}
+                <AccessibleAlertBanner result={result} detectedAt={detectedAt} autoSpeak />
 
                 {/* Primary Metrics Grid */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
@@ -640,36 +651,46 @@ export function Demo() {
                   </div>
                 )}
 
-                {/* Raw Response Inspector */}
-                <div className="pt-4 border-t border-[#DCE3EA]">
+                {/* Family Alert Summary Card */}
+                <FamilyAlertCard result={result} detectedAt={detectedAt} />
+
+                {/* Detailed Report Link + Raw Response Inspector */}
+                <div className="pt-4 border-t border-[#DCE3EA] flex flex-wrap items-center justify-between gap-3">
+                  <Link
+                    to={`/reports/${encodeURIComponent(result.analysisId)}`}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#1F3B64] text-white text-xs font-bold hover:bg-[#162C4B] transition-colors"
+                  >
+                    <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>{t('demo.viewDetailedReport')}</span>
+                  </Link>
                   <button
                     type="button"
                     onClick={() => setShowRawJson(!showRawJson)}
-                    className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1F3B64] hover:underline"
+                    className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1F3B64] hover:underline cursor-pointer"
                   >
                     <Code2 className="w-4 h-4" />
-                    <span>{showRawJson ? 'Hide Raw API Payload' : 'Inspect Raw API Payload'}</span>
+                    <span>{showRawJson ? t('demo.hideRawPayload') : t('demo.inspectRawPayload')}</span>
                   </button>
-                  {showRawJson && (
-                    <pre className="mt-3 p-4 rounded-xl bg-[#13233A] text-[#E2E8F0] font-mono text-[11px] overflow-x-auto">
-                      {JSON.stringify(result.rawResponse, null, 2)}
-                    </pre>
-                  )}
                 </div>
+                {showRawJson && (
+                  <pre className="mt-3 p-4 rounded-xl bg-[#13233A] text-[#E2E8F0] font-mono text-[11px] overflow-x-auto">
+                    {JSON.stringify(result.rawResponse, null, 2)}
+                  </pre>
+                )}
 
               </div>
             ) : (
               <div className="bg-white border border-[#DCE3EA] rounded-2xl p-8 text-center shadow-xs">
                 <FileAudio className="w-10 h-10 text-[#94A3B8] mx-auto mb-3" />
                 <h2 className="text-base font-bold text-[#13233A] mb-1">
-                  Ready for Voice Signal Evaluation
+                  {t('demo.readyTitle')}
                 </h2>
                 <p className="text-xs sm:text-sm text-[#5E6E82] max-w-md mx-auto leading-relaxed mb-6">
-                  Select an audio recording on the left to inspect probabilistic voice impersonation indicators, temporal evidence segments, and decision-support guidance.
+                  {t('demo.readyDesc')}
                 </p>
                 <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#F7F9FC] border border-[#DCE3EA] text-[11px] text-[#5E6E82]">
                   <CheckCircle2 className="w-3.5 h-3.5 text-[#159570]" />
-                  <span>AI-generated signals are probabilistic indicators for human decision support.</span>
+                  <span>{t('demo.readyFooter')}</span>
                 </div>
               </div>
             )}
