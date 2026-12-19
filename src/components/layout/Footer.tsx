@@ -27,7 +27,7 @@ export function Footer() {
               {t('common.brandName')} - {t('common.brandTagline')}
             </div>
             <div className="text-[11px] text-[#7A8798]">
-              Real-Time AI-Powered Voice Impersonation Detection, Prevention &amp; Risk Assessment
+              {t('footer.subtitle')}
             </div>
           </div>
         </div>
