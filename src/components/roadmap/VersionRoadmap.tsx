@@ -1,8 +1,10 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { PROJECT_CONFIG } from '../../config/project';
 import { CheckCircle2, Clock, Calendar, ArrowRight, Shield, Layers, Network, Cpu } from 'lucide-react';
 
 export function VersionRoadmap() {
+  const { t } = useTranslation();
   const { VERSION_STAGES } = PROJECT_CONFIG;
   const stageNow = VERSION_STAGES[0];
   const stageDev = VERSION_STAGES[1];
@@ -17,26 +19,26 @@ export function VersionRoadmap() {
           <div>
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-[#F1F4F8] border border-[#DCE3EA] text-[#1F3B64] text-xs font-bold tracking-wide uppercase mb-3">
               <Layers className="w-3.5 h-3.5" />
-              Platform Maturity &amp; Roadmap
+              {t('roadmap.badge')}
             </div>
             <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#13233A]">
-              Current Implementation vs. Roadmap
+              {t('roadmap.title')}
             </h2>
             <p className="text-sm text-[#5E6E82] max-w-2xl mt-1 leading-relaxed">
-              Transparent demarcation between our current implemented V1 baseline, capabilities actively in V2 engineering development, and long-term product roadmap.
+              {t('roadmap.desc')}
             </p>
           </div>
 
           {/* Stepper Progression Bar */}
           <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#5E6E82] bg-white border border-[#DCE3EA] rounded-xl px-3.5 py-2 shadow-2xs">
-            <span className="text-[#159570] font-bold">Real-Time Foundation</span>
-            <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#E8F7F2] text-[#159570] font-bold">CURRENT</span>
+            <span className="text-[#159570] font-bold">{t('roadmap.stage1Label')}</span>
+            <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#E8F7F2] text-[#159570] font-bold">{t('home.badgeCurrent')}</span>
             <ArrowRight className="w-3.5 h-3.5 text-[#7A8798]" />
-            <span className="text-[#5E6E82]">Expanded Verification</span>
-            <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#FDF5E6] text-[#C78316] font-bold">IN DEVELOPMENT</span>
+            <span className="text-[#5E6E82]">{t('roadmap.stage2Label')}</span>
+            <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#FDF5E6] text-[#C78316] font-bold">{t('home.badgeInDev')}</span>
             <ArrowRight className="w-3.5 h-3.5 text-[#7A8798]" />
-            <span className="text-[#7A8798]">Organization Scale</span>
-            <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#F1F4F8] text-[#5E6E82] font-mono font-bold">ROADMAP</span>
+            <span className="text-[#7A8798]">{t('roadmap.stage3Label')}</span>
+            <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#F1F4F8] text-[#5E6E82] font-mono font-bold">{t('home.badgeRoadmap')}</span>
           </div>
         </div>
 
@@ -50,7 +52,7 @@ export function VersionRoadmap() {
             {/* Active Flag */}
             <div className="absolute -top-3 left-6 inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-[#1F3B64] text-white text-[11px] font-bold tracking-wide uppercase shadow-sm">
               <span className="w-2 h-2 rounded-full bg-[#159570] animate-pulse"></span>
-              CURRENT / IMPLEMENTED
+              {t('roadmap.currentImplemented')}
             </div>
 
             <div>
@@ -72,7 +74,7 @@ export function VersionRoadmap() {
               {/* Purpose */}
               <div className="mb-5">
                 <div className="text-[11px] font-bold uppercase tracking-wider text-[#7A8798] mb-1.5">
-                  Implemented Baseline
+                  {t('roadmap.implementedBaseline')}
                 </div>
                 <p className="text-xs text-[#5E6E82] leading-relaxed">
                   {stageNow.summary}
@@ -83,7 +85,7 @@ export function VersionRoadmap() {
               <div className="mb-5">
                 <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#1F3B64] mb-2">
                   <CheckCircle2 className="w-3.5 h-3.5 text-[#159570]" />
-                  Current Capabilities
+                  {t('roadmap.currentCapabilities')}
                 </div>
                 <ul className="space-y-1.5 text-xs text-[#13233A] bg-[#F7F9FC] border border-[#DCE3EA] rounded-xl p-3.5">
                   {stageNow.capabilities?.map((item, idx) => (
