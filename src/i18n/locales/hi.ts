@@ -105,6 +105,8 @@ export const hi = {
     inspectRawPayload: 'कच्चा API डेटा देखें',
     hideRawPayload: 'कच्चा API डेटा छिपाएं',
     voiceAlertLabel: 'अलर्ट बोलकर सुनाएं',
+    audioConsentLabel: 'मैं विश्लेषण मेटाडेटा सहेजने के लिए सहमत हूँ (सहमति के बिना ऑडियो संग्रहीत नहीं होता)',
+    audioConsentDefaultNote: 'गोपनीयता: जब तक आप स्पष्ट रूप से सहमत न हों, कच्चा ऑडियो संग्रहीत नहीं किया जाता है।',
   },
   alerts: {
     highTitle: 'चेतावनी: उच्च जोखिम / नकली आवाज़ पहचानी गई',
@@ -123,7 +125,15 @@ export const hi = {
     title: 'परिवार अलर्ट सारांश',
     subtitle: 'संदिग्ध कॉल आने पर परिवार के किसी विश्वसनीय सदस्य के साथ त्वरित चेतावनी साझा करें।',
     backendNote:
-      'सूचना: सर्वर से SMS/पुश नोटिफिकेशन भेजने का कोई बैकएंड एंडपॉइंट अभी उपलब्ध नहीं है।',
+      'अपनी API कुंजी कनेक्ट करें और परिवार के सदस्य का ईमेल जोड़कर बैकएंड Firebase पुश अलर्ट (POST /api/v1/r3/reports) भेजें, या नीचे से सारांश कॉपी/ईमेल करें।',
+    emailPlaceholder: 'परिवार के सदस्य का ईमेल (उदा. family@example.com)',
+    relationshipPlaceholder: 'रिश्ता (उदा. माता जी)',
+    notifyBtn: 'परिवार के सदस्य को सूचित करें',
+    notifyingBtn: 'भेजा जा रहा है...',
+    notifySuccess: 'बैकएंड R3 अधिसूचना सेवा के माध्यम से परिवार अलर्ट भेजा गया।',
+    notifyUnavailable:
+      'बैकएंड R3 अधिसूचना सेवा अभी उपलब्ध नहीं है। आप नीचे दिया गया सारांश कॉपी या ईमेल कर सकते हैं।',
+    emailShareBtn: 'ईमेल ऐप में खोलें',
     summaryTemplate:
       'VoiceShield अलर्ट ({{risk}}): {{time}} पर जांची गई कॉल {{verdict}}{{confidence}} के रूप में चिह्नित हुई। पैसे या OTP साझा करने से पहले पुष्टि करें।',
   },
@@ -173,6 +183,14 @@ export const hi = {
     voiceUnsupported: 'आपका ब्राउज़र Web Speech API का समर्थन नहीं करता है।',
     testVoiceBtn: 'वॉइस घोषणा जांचें',
     testVoiceSample: 'VoiceShield अलर्ट परीक्षण। उच्च जोखिम पहचाना गया है।',
+    desktopTitle: 'डेस्कटॉप / फ़ोन ब्राउज़र अलर्ट (Notification API)',
+    desktopDesc:
+      'उच्च-जोखिम या संदिग्ध कॉल का पता चलने पर तुरंत ब्राउज़र अधिसूचना दिखाएँ।',
+    desktopEnabled: 'डेस्कटॉप अधिसूचनाएँ सक्षम हैं',
+    desktopDisabled: 'डेस्कटॉप अधिसूचनाएँ अक्षम हैं',
+    desktopUnsupported: 'आपका ब्राउज़र डेस्कटॉप अधिसूचनाओं का समर्थन नहीं करता है।',
+    desktopDenied: 'ब्राउज़र अनुमतियों में डेस्कटॉप अधिसूचनाएँ अवरुद्ध हैं।',
+    testDesktopBtn: 'डेस्कटॉप अलर्ट जांचें',
     onboardingTitle: 'पहली बार ऑनबोर्डिंग गाइड',
     onboardingDesc: 'VoiceShield कैसे काम करता है यह समझाने वाली 5-चरणीय गाइड फिर से देखें।',
     replayOnboardingBtn: 'ऑनबोर्डिंग गाइड फिर से चलाएं',

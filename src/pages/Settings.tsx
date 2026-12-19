@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Globe, Volume2, Compass } from 'lucide-react';
+import { Globe, Volume2, Compass, Bell } from 'lucide-react';
 import { Layout } from '../components/layout/Layout';
 import { Button } from '../components/ui/Button';
 import { changeAppLanguage, SupportedLanguage } from '../i18n';
@@ -10,6 +10,13 @@ import {
   setVoiceAlertsEnabled,
   speakAlert,
 } from '../utils/voiceAlerts';
+import {
+  getDesktopAlertsEnabled,
+  isDesktopNotificationSupported,
+  requestDesktopNotificationPermission,
+  setDesktopAlertsEnabled,
+  showDesktopRiskNotification,
+} from '../utils/desktopAlerts';
 
 interface SettingsProps {
   onReplayOnboarding: () => void;
@@ -24,7 +31,12 @@ const LANGUAGES: Array<{ code: SupportedLanguage; label: string }> = [
 export function Settings({ onReplayOnboarding }: SettingsProps) {
   const { t, i18n } = useTranslation();
   const [voiceEnabled, setVoiceEnabled] = useState<boolean>(() => getVoiceAlertsEnabled());
+  const [desktopEnabled, setDesktopEnabled] = useState<boolean>(() => getDesktopAlertsEnabled());
+  const [desktopDenied, setDesktopDenied] = useState<boolean>(
+    () => isDesktopNotificationSupported() && Notification.permission === 'denied'
+  );
   const speechSupported = isSpeechSupported();
+  const desktopSupported = isDesktopNotificationSupported();
 
   const currentLang = (i18n.language as SupportedLanguage) || 'en';
 
@@ -32,6 +44,22 @@ export function Settings({ onReplayOnboarding }: SettingsProps) {
     const next = !voiceEnabled;
     setVoiceEnabled(next);
     setVoiceAlertsEnabled(next);
+  };
+
+  const handleToggleDesktop = async () => {
+    const next = !desktopEnabled;
+    if (next) {
+      const perm = await requestDesktopNotificationPermission();
+      if (perm === 'denied') {
+        setDesktopDenied(true);
+        setDesktopEnabled(false);
+        setDesktopAlertsEnabled(false);
+        return;
+      }
+      setDesktopDenied(false);
+    }
+    setDesktopEnabled(next);
+    setDesktopAlertsEnabled(next);
   };
 
   return (
@@ -114,6 +142,60 @@ export function Settings({ onReplayOnboarding }: SettingsProps) {
               >
                 {t('settings.testVoiceBtn')}
               </Button>
+            </div>
+          )}
+        </div>
+
+        {/* Desktop / Phone Browser Notifications */}
+        <div className="bg-white border border-[#DCE3EA] rounded-2xl p-5 sm:p-6 shadow-xs space-y-4">
+          <div className="flex items-start gap-3">
+            <Bell className="w-5 h-5 text-[#1F3B64] shrink-0 mt-0.5" aria-hidden="true" />
+            <div>
+              <h2 className="text-base font-bold text-[#13233A]">{t('settings.desktopTitle')}</h2>
+              <p className="text-xs sm:text-sm text-[#5E6E82] mt-1">{t('settings.desktopDesc')}</p>
+            </div>
+          </div>
+
+          {!desktopSupported ? (
+            <p className="text-xs text-[#C25E00] bg-[#FFF4E5] border border-[#F7C588] rounded-xl p-3">
+              {t('settings.desktopUnsupported')}
+            </p>
+          ) : (
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={desktopEnabled}
+                  onClick={handleToggleDesktop}
+                  className={`px-4 py-2.5 rounded-xl border text-xs font-bold min-h-[44px] cursor-pointer transition-colors ${
+                    desktopEnabled
+                      ? 'bg-[#E8F7F2] text-[#159570] border-[#B4E8D7]'
+                      : 'bg-[#F7F9FC] text-[#5E6E82] border-[#DCE3EA]'
+                  }`}
+                >
+                  {desktopEnabled ? t('settings.desktopEnabled') : t('settings.desktopDisabled')}
+                </button>
+
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    if (desktopEnabled) {
+                      showDesktopRiskNotification(t('alerts.highTitle'), t('settings.testVoiceSample'));
+                    }
+                  }}
+                  disabled={!desktopEnabled}
+                >
+                  {t('settings.testDesktopBtn')}
+                </Button>
+              </div>
+              {desktopDenied && (
+                <p className="text-xs text-[#C93B4B] bg-[#FDECEE] border border-[#F6B8C0] rounded-xl p-3">
+                  {t('settings.desktopDenied')}
+                </p>
+              )}
             </div>
           )}
         </div>

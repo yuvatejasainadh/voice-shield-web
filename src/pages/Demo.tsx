@@ -76,6 +76,7 @@ export function Demo() {
   const [isConnectingKey, setIsConnectingKey] = useState(false);
   const [keyConnected, setKeyConnected] = useState(false);
   const [keyError, setKeyError] = useState<string | null>(null);
+  const [saveMetadataConsent, setSaveMetadataConsent] = useState(false);
   const [keySuccess, setKeySuccess] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -157,7 +158,9 @@ export function Demo() {
       }
       setResult(finalRes);
       setDetectedAt(new Date().toLocaleString());
-      saveCallRecord(selectedFile.name, finalRes);
+      if (saveMetadataConsent) {
+        saveCallRecord(selectedFile.name, finalRes);
+      }
     } catch (err: any) {
       setError(err?.message || 'Unable to complete audio analysis request.');
     } finally {
@@ -411,6 +414,21 @@ export function Demo() {
                 />
               </label>
 
+              <div className="mt-4 p-3 rounded-xl bg-[#F7F9FC] border border-[#DCE3EA] space-y-1.5">
+                <label className="flex items-start gap-2.5 text-xs text-[#13233A] cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={saveMetadataConsent}
+                    onChange={(e) => setSaveMetadataConsent(e.target.checked)}
+                    className="mt-0.5 h-4 w-4 rounded border-[#DCE3EA] text-[#1F3B64] focus:ring-[#1F3B64]"
+                  />
+                  <span className="font-medium leading-snug">{t('demo.audioConsentLabel')}</span>
+                </label>
+                <p className="text-[11px] text-[#5E6E82] pl-6">
+                  {t('demo.audioConsentDefaultNote')}
+                </p>
+              </div>
+
               <div className="mt-5 flex flex-wrap gap-3">
                 <Button
                   variant="primary"
@@ -652,7 +670,11 @@ export function Demo() {
                 )}
 
                 {/* Family Alert Summary Card */}
-                <FamilyAlertCard result={result} detectedAt={detectedAt} />
+                <FamilyAlertCard
+                  result={result}
+                  detectedAt={detectedAt}
+                  apiKey={connectedApiKey}
+                />
 
                 {/* Detailed Report Link + Raw Response Inspector */}
                 <div className="pt-4 border-t border-[#DCE3EA] flex flex-wrap items-center justify-between gap-3">

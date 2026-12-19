@@ -4,6 +4,7 @@ import { AlertTriangle, CheckCircle2, Volume2, Clock, Info } from 'lucide-react'
 import type { NormalizedAnalysisResult } from '../../utils/analysisResponse';
 import type { SupportedLanguage } from '../../i18n';
 import { getVoiceAlertsEnabled, isSpeechSupported, speakAlert } from '../../utils/voiceAlerts';
+import { showDesktopRiskNotification } from '../../utils/desktopAlerts';
 
 interface AccessibleAlertBannerProps {
   result: NormalizedAnalysisResult;
@@ -69,7 +70,10 @@ export function AccessibleAlertBanner({
     if (autoSpeak && getVoiceAlertsEnabled() && isSpeechSupported()) {
       speakAlert(`${tone.title}. ${tone.desc}`, speechLang);
     }
-  }, [autoSpeak, result.analysisId, speechLang, tone.desc, tone.title]);
+    if (autoSpeak && (isHigh || isMedium)) {
+      showDesktopRiskNotification(tone.title, tone.desc);
+    }
+  }, [autoSpeak, isHigh, isMedium, result.analysisId, speechLang, tone.desc, tone.title]);
 
   return (
     <div

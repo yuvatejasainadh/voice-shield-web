@@ -105,6 +105,8 @@ export const en = {
     inspectRawPayload: 'Inspect Raw API Payload',
     hideRawPayload: 'Hide Raw API Payload',
     voiceAlertLabel: 'Speak Alert Aloud',
+    audioConsentLabel: 'I agree to save analysis metadata (audio is never stored without consent)',
+    audioConsentDefaultNote: 'Privacy: Raw audio is processed ephemerally and NOT stored unless you explicitly agree.',
   },
   alerts: {
     highTitle: 'Warning: High Risk / Deepfake Voice Detected',
@@ -123,7 +125,15 @@ export const en = {
     title: 'Family Alert Summary',
     subtitle: 'Share a quick warning with a trusted family member when a suspicious call occurs.',
     backendNote:
-      'Notice: No backend SMS/push notification endpoint is available yet. Copying this summary does not automatically send a message from the server.',
+      'Connect your API key and add a family email to trigger backend Firebase push alerts (POST /api/v1/r3/reports), or copy / email the summary directly.',
+    emailPlaceholder: 'Family member email (e.g., family@example.com)',
+    relationshipPlaceholder: 'Relationship (e.g., Mother)',
+    notifyBtn: 'Notify Family Member',
+    notifyingBtn: 'Notifying...',
+    notifySuccess: 'Family alert sent via backend R3 notification service.',
+    notifyUnavailable:
+      'Backend R3 notification service is unreachable right now. You can copy or email the summary below.',
+    emailShareBtn: 'Open in Email App',
     summaryTemplate:
       'VoiceShield Alert ({{risk}}): A call analyzed at {{time}} was flagged as {{verdict}}{{confidence}}. Please verify before sharing money or OTPs.',
   },
@@ -175,6 +185,14 @@ export const en = {
     voiceUnsupported: 'Your browser does not support Web Speech API voice synthesis.',
     testVoiceBtn: 'Test Voice Announcement',
     testVoiceSample: 'VoiceShield alert test. High risk detected. Please verify the caller.',
+    desktopTitle: 'Desktop / Phone Browser Alerts (Notification API)',
+    desktopDesc:
+      'Show an immediate OS/browser notification banner when a high-risk or suspicious call is detected.',
+    desktopEnabled: 'Desktop notifications enabled',
+    desktopDisabled: 'Desktop notifications disabled',
+    desktopUnsupported: 'Your browser does not support desktop notifications.',
+    desktopDenied: 'Desktop notifications are blocked in browser permissions.',
+    testDesktopBtn: 'Test Desktop Alert',
     onboardingTitle: 'First-Time Onboarding Guide',
     onboardingDesc: 'Replay the 5-step walkthrough explaining how VoiceShield works.',
     replayOnboardingBtn: 'Replay Onboarding Guide',
